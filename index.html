@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Штурман — планировщик семейных путешествий</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2A44;
+    --ink-soft:#3E4E6E;
+    --paper:#FAF7EE;
+    --paper-card:#FFFFFF;
+    --teal:#2B6E63;
+    --teal-light:#E1EFEA;
+    --mustard:#C98A1F;
+    --mustard-light:#FBEEDA;
+    --coral:#B2412F;
+    --coral-light:#F6E4E0;
+    --line:#DCD4C0;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding:2rem 1rem 4rem;
+  }
+  .app{max-width:760px;margin:0 auto;}
+
+  /* Header — boarding pass */
+  .pass{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:14px;
+    padding:1.5rem 1.75rem;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:1rem;
+    margin-bottom:1.5rem;
+    border-bottom:6px solid var(--mustard);
+  }
+  .pass::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;height:5px;
+    background:repeating-linear-gradient(90deg, var(--coral) 0 22px, var(--teal) 22px 44px, var(--paper) 44px 60px);
+    opacity:.85;
+  }
+  .pass-eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--mustard);
+    margin:0 0 .35rem;
+  }
+  .pass-title{
+    font-family:var(--font-display);
+    font-size:26px;
+    font-weight:600;
+    margin:0 0 .5rem;
+  }
+  .pass-sub{
+    font-size:13px;
+    color:#C9D0DE;
+    margin:0;
+  }
+  .pass-stats{
+    text-align:right;
+    font-family:var(--font-mono);
+  }
+  .pass-days{
+    font-size:32px;
+    font-weight:500;
+    line-height:1;
+  }
+  .pass-days-label{
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:#C9D0DE;
+    margin-top:.25rem;
+  }
+
+  /* Tabs styled as luggage tags */
+  .tabs{
+    display:flex;
+    gap:.5rem;
+    flex-wrap:wrap;
+    margin-bottom:1.5rem;
+  }
+  .tab-btn{
+    font-family:var(--font-body);
+    font-size:13px;
+    font-weight:500;
+    padding:.55rem 1rem;
+    border-radius:8px 8px 2px 2px;
+    border:1px solid var(--line);
+    background:var(--paper-card);
+    color:var(--ink-soft);
+    cursor:pointer;
+    position:relative;
+    transition:all .15s ease;
+  }
+  .tab-btn:hover{border-color:var(--teal);color:var(--teal);}
+  .tab-btn.active{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:1.25rem 1.4rem;
+    margin-bottom:1rem;
+  }
+  .card h3{
+    font-family:var(--font-display);
+    font-size:17px;
+    font-weight:600;
+    margin:0 0 .9rem;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+  }
+  .card h3 .badge{
+    font-family:var(--font-mono);
+    font-size:11px;
+    background:var(--teal-light);
+    color:var(--teal);
+    padding:.15rem .5rem;
+    border-radius:20px;
+    font-weight:500;
+  }
+
+  label{font-size:12.5px;color:var(--ink-soft);display:block;margin-bottom:.3rem;font-weight:500;}
+  input[type=text],input[type=date],input[type=number],select{
+    width:100%;
+    font-family:var(--font-body);
+    font-size:14px;
+    padding:.5rem .6rem;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    color:var(--ink);
+    margin-bottom:.85rem;
+  }
+  input:focus,select:focus{outline:2px solid var(--teal);outline-offset:1px;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 1rem;}
+  @media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  .kids-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;}
+  .kids-row input{margin-bottom:0;}
+  .mini-btn{
+    font-family:var(--font-body);
+    font-size:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-soft);
+    padding:.4rem .7rem;
+    border-radius:7px;
+    cursor:pointer;
+  }
+  .mini-btn:hover{border-color:var(--coral);color:var(--coral);}
+  .add-btn{
+    font-family:var(--font-body);
+    font-size:13px;
+    font-weight:500;
+    border:1px dashed var(--teal);
+    background:var(--teal-light);
+    color:var(--teal);
+    padding:.5rem .9rem;
+    border-radius:7px;
+    cursor:pointer;
+    margin-top:.2rem;
+  }
+
+  .save-btn{
+    width:100%;
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:14px;
+    background:var(--mustard);
+    color:#fff;
+    border:none;
+    padding:.75rem;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:.4rem;
+  }
+  .save-btn:hover{background:#B47A16;}
+
+  .progress-wrap{
+    background:var(--teal-light);
+    border-radius:8px;
+    height:8px;
+    overflow:hidden;
+    margin-bottom:1.1rem;
+  }
+  .progress-bar{
+    height:100%;
+    background:var(--teal);
+    transition:width .25s ease;
+  }
+  .progress-label{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:.5rem;
+  }
+
+  .task{
+    display:flex;
+    align-items:flex-start;
+    gap:.6rem;
+    padding:.5rem 0;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .task:last-child{border-bottom:none;}
+  .task input[type=checkbox]{margin-top:.2rem;width:16px;height:16px;accent-color:var(--teal);flex-shrink:0;}
+  .task.done label{color:var(--ink-soft);text-decoration:line-through;}
+  .task label{margin:0;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer;}
+
+  .cat-title{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--coral);
+    margin:1.1rem 0 .3rem;
+  }
+  .cat-title:first-child{margin-top:0;}
+
+  .budget-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:.5rem 0;
+    border-bottom:1px solid var(--line);
+  }
+  .budget-row:last-child{border-bottom:none;}
+  .budget-row span{font-size:14px;}
+  .budget-row input{width:120px;margin-bottom:0;text-align:right;}
+  .budget-total{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--font-mono);
+    font-weight:500;
+    font-size:15px;
+    padding-top:.7rem;
+    margin-top:.4rem;
+    border-top:2px solid var(--ink);
+  }
+  .budget-diff{font-size:12.5px;font-family:var(--font-mono);margin-top:.3rem;}
+  .diff-ok{color:var(--teal);}
+  .diff-over{color:var(--coral);}
+
+  .traveler-block{margin-bottom:1.2rem;}
+  .traveler-block h4{
+    font-family:var(--font-body);
+    font-size:14px;
+    font-weight:600;
+    margin:0 0 .4rem;
+    color:var(--ink);
+  }
+
+  select.season-select{width:auto;display:inline-block;margin-bottom:1rem;}
+
+  .empty-note{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+
+  .booking-form{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 1rem;
+    margin-bottom:.5rem;
+  }
+  .booking-form .full{grid-column:1/-1;}
+  @media(max-width:560px){.booking-form{grid-template-columns:1fr;}}
+
+  .booking-item{
+    border:1px solid var(--line);
+    border-left:4px solid var(--teal);
+    border-radius:8px;
+    padding:.8rem 1rem;
+    margin-bottom:.7rem;
+    position:relative;
+  }
+  .booking-item .b-type{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin:0 0 .2rem;
+  }
+  .booking-item .b-name{
+    font-family:var(--font-display);
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 .3rem;
+  }
+  .booking-item .b-meta{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    display:flex;
+    flex-wrap:wrap;
+    gap:.2rem 1rem;
+  }
+  .booking-item .b-note{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:.4rem;
+  }
+  .booking-item .b-remove{
+    position:absolute;
+    top:.6rem;right:.7rem;
+    background:none;
+    border:none;
+    color:var(--coral);
+    font-size:12px;
+    cursor:pointer;
+    font-family:var(--font-body);
+  }
+
+  .visa-note{
+    background:var(--mustard-light);
+    border:1px solid var(--mustard);
+    border-radius:8px;
+    padding:.7rem .9rem;
+    font-size:12.5px;
+    color:#7A5312;
+    margin-bottom:1rem;
+  }
+  .visa-subtitle{
+    font-family:var(--font-body);
+    font-size:13.5px;
+    font-weight:600;
+    margin:1rem 0 .3rem;
+    color:var(--ink);
+  }
+  .visa-subtitle:first-of-type{margin-top:0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="pass">
+    <div>
+      <p class="pass-eyebrow" id="pass-eyebrow">Планировщик поездки</p>
+      <p class="pass-title" id="pass-title">Новая поездка</p>
+      <p class="pass-sub" id="pass-sub">Заполните вкладку «Поездка», чтобы начать</p>
+    </div>
+    <div class="pass-stats">
+      <div class="pass-days" id="pass-days">—</div>
+      <div class="pass-days-label" id="pass-days-label">дней до вылета</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="trip">Поездка</button>
+    <button class="tab-btn" data-tab="checklist">Чек-лист</button>
+    <button class="tab-btn" data-tab="budget">Бюджет</button>
+    <button class="tab-btn" data-tab="docs">Документы</button>
+    <button class="tab-btn" data-tab="bookings">Брони</button>
+    <button class="tab-btn" data-tab="packing">Багаж</button>
+  </div>
+
+  <div class="panel active" id="panel-trip">
+    <div class="card">
+      <h3>Параметры поездки</h3>
+      <label for="f-name">Название поездки</label>
+      <input type="text" id="f-name" placeholder="Например: Семейный отдых в Анталье">
+
+      <div class="grid2">
+        <div>
+          <label for="f-dest">Страна и город</label>
+          <input type="text" id="f-dest" placeholder="Турция, Анталья">
+        </div>
+        <div>
+          <label for="f-currency">Валюта бюджета</label>
+          <select id="f-currency">
+            <option value="₸">₸ тенге</option>
+            <option value="$">$ доллар</option>
+            <option value="€">€ евро</option>
+            <option value="₽">₽ рубль</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="f-start">Дата вылета</label>
+          <input type="date" id="f-start">
+        </div>
+        <div>
+          <label for="f-end">Дата возвращения</label>
+          <input type="date" id="f-end">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="f-adults">Взрослых</label>
+          <input type="number" id="f-adults" min="1" value="2">
+        </div>
+        <div>
+          <label for="f-budget">Общий бюджет</label>
+          <input type="number" id="f-budget" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <label>Дети (возраст на момент поездки)</label>
+      <div id="kids-list"></div>
+      <button class="add-btn" id="add-kid">+ добавить ребёнка</button>
+    </div>
+
+    <button class="save-btn" id="save-trip">Сохранить параметры поездки</button>
+  </div>
+
+  <div class="panel" id="panel-checklist">
+    <div class="card">
+      <h3>Чек-лист подготовки <span class="badge" id="checklist-progress">0%</span></h3>
+      <div class="progress-wrap"><div class="progress-bar" id="checklist-progress-bar" style="width:0%"></div></div>
+      <div id="checklist-body"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-budget">
+    <div class="card">
+      <h3>Бюджет поездки</h3>
+      <div id="budget-body"></div>
+      <div class="budget-total">
+        <span>Итого запланировано</span>
+        <span id="budget-total-val">0</span>
+      </div>
+      <div class="budget-diff" id="budget-diff"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-docs">
+    <div class="card">
+      <h3>Документы по каждому путешественнику</h3>
+      <div id="docs-body"></div>
+    </div>
+
+    <div class="card">
+      <h3>Документы для шенгенской визы <span class="badge" id="schengen-progress">0%</span></h3>
+      <div class="progress-wrap"><div class="progress-bar" id="schengen-progress-bar" style="width:0%"></div></div>
+      <div class="visa-note">Список общий для всех стран Шенгена, но у каждого консульства и визового центра есть свои нюансы (доп. справки, спонсорские письма, требования к финансам). Перед подачей сверьтесь с сайтом консульства или визового центра страны, в которую подаёте документы.</div>
+      <div id="schengen-body"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-bookings">
+    <div class="card">
+      <h3>Добавить бронь</h3>
+      <div class="booking-form">
+        <div>
+          <label for="bk-type">Тип</label>
+          <select id="bk-type">
+            <option value="Авиабилет">Авиабилет</option>
+            <option value="Поезд">Поезд</option>
+            <option value="Жильё">Жильё</option>
+            <option value="Трансфер">Трансфер</option>
+            <option value="Страховка">Страховка</option>
+            <option value="Аренда авто">Аренда авто</option>
+            <option value="Экскурсия">Экскурсия</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+        <div>
+          <label for="bk-name">Название / компания</label>
+          <input type="text" id="bk-name" placeholder="Turkish Airlines, отель Sunrise…">
+        </div>
+        <div>
+          <label for="bk-date">Дата</label>
+          <input type="date" id="bk-date">
+        </div>
+        <div>
+          <label for="bk-number">Номер брони / подтверждения</label>
+          <input type="text" id="bk-number" placeholder="ABC123456">
+        </div>
+        <div class="full">
+          <label for="bk-price">Стоимость</label>
+          <input type="text" id="bk-price" placeholder="0">
+        </div>
+        <div class="full">
+          <label for="bk-note">Заметка</label>
+          <input type="text" id="bk-note" placeholder="Например: рейс с пересадкой, доплата за багаж">
+        </div>
+      </div>
+      <button class="save-btn" id="add-booking">Добавить бронь</button>
+    </div>
+
+    <div class="card">
+      <h3>Мои брони</h3>
+      <div id="bookings-body"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-packing">
+    <div class="card">
+      <h3>Список вещей</h3>
+      <label for="season-select">Сезон поездки</label>
+      <select id="season-select" class="season-select">
+        <option value="summer">Лето / жаркая страна</option>
+        <option value="winter">Зима / холодная страна</option>
+        <option value="mild">Межсезонье / переменчивая погода</option>
+      </select>
+      <div class="progress-wrap"><div class="progress-bar" id="packing-progress-bar" style="width:0%"></div></div>
+      <div id="packing-body"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'family-trip-planner-state';
+
+let state = {
+  trip: { name:'', dest:'', currency:'₸', start:'', end:'', adults:2, kids:[], budget:0 },
+  checklistDone: {},
+  budget: {},
+  docsDone: {},
+  packingDone: {},
+  schengenDone: {},
+  bookings: [],
+  season: 'summer'
+};
+
+function defaultState(){
+  return { trip: { name:'', dest:'', currency:'₸', start:'', end:'', adults:2, kids:[], budget:0 },
+    checklistDone:{}, budget:{}, docsDone:{}, packingDone:{}, schengenDone:{}, bookings:[], season:'summer' };
+}
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const loaded = JSON.parse(res.value);
+      state = Object.assign(defaultState(), loaded);
+    }
+  }catch(e){
+    // no saved state yet
+  }
+  hydrateForm();
+  seedElronTrains();
+  renderAll();
+}
+
+let saveTimer = null;
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), false); }
+    catch(e){ console.error('save failed', e); }
+  }, 250);
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- Trip form ----------
+function renderKids(){
+  const wrap = document.getElementById('kids-list');
+  wrap.innerHTML = '';
+  if(state.trip.kids.length === 0){
+    wrap.innerHTML = '<p class="empty-note">Детей нет — можно добавить ниже</p>';
+  }
+  state.trip.kids.forEach((age, i)=>{
+    const row = document.createElement('div');
+    row.className = 'kids-row';
+    row.innerHTML = `
+      <input type="number" min="0" max="17" style="width:80px" value="${age}" data-kid-idx="${i}">
+      <span style="font-size:13px;color:var(--ink-soft)">лет</span>
+      <button class="mini-btn" data-remove-kid="${i}">убрать</button>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('[data-kid-idx]').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      state.trip.kids[+e.target.dataset.kidIdx] = +e.target.value;
+    });
+  });
+  wrap.querySelectorAll('[data-remove-kid]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      state.trip.kids.splice(+e.target.dataset.removeKid, 1);
+      renderKids();
+    });
+  });
+}
+
+document.getElementById('add-kid').addEventListener('click', ()=>{
+  state.trip.kids.push(5);
+  renderKids();
+});
+
+function hydrateForm(){
+  document.getElementById('f-name').value = state.trip.name;
+  document.getElementById('f-dest').value = state.trip.dest;
+  document.getElementById('f-currency').value = state.trip.currency;
+  document.getElementById('f-start').value = state.trip.start;
+  document.getElementById('f-end').value = state.trip.end;
+  document.getElementById('f-adults').value = state.trip.adults;
+  document.getElementById('f-budget').value = state.trip.budget || '';
+  document.getElementById('season-select').value = state.season;
+  renderKids();
+}
+
+document.getElementById('save-trip').addEventListener('click', ()=>{
+  state.trip.name = document.getElementById('f-name').value.trim();
+  state.trip.dest = document.getElementById('f-dest').value.trim();
+  state.trip.currency = document.getElementById('f-currency').value;
+  state.trip.start = document.getElementById('f-start').value;
+  state.trip.end = document.getElementById('f-end').value;
+  state.trip.adults = +document.getElementById('f-adults').value || 1;
+  state.trip.budget = +document.getElementById('f-budget').value || 0;
+  persist();
+  renderAll();
+});
+
+document.getElementById('season-select').addEventListener('change', e=>{
+  state.season = e.target.value;
+  persist();
+  renderPacking();
+});
+
+// ---------- Header (boarding pass) ----------
+function renderHeader(){
+  const t = state.trip;
+  document.getElementById('pass-title').textContent = t.name || 'Новая поездка';
+  const travelers = [];
+  if(t.adults) travelers.push(t.adults + ' взр.');
+  if(t.kids.length) travelers.push(t.kids.length + ' реб.');
+  document.getElementById('pass-sub').textContent = t.dest
+    ? (t.dest + (travelers.length ? ' · ' + travelers.join(', ') : ''))
+    : 'Заполните вкладку «Поездка», чтобы начать';
+  document.getElementById('pass-eyebrow').textContent = t.start
+    ? ('Вылет ' + formatDate(t.start) + (t.end ? ' — возврат ' + formatDate(t.end) : ''))
+    : 'Планировщик поездки';
+
+  const daysEl = document.getElementById('pass-days');
+  const labelEl = document.getElementById('pass-days-label');
+  if(t.start){
+    const diff = Math.ceil((new Date(t.start) - new Date(new Date().toDateString())) / 86400000);
+    if(diff > 0){ daysEl.textContent = diff; labelEl.textContent = 'дней до вылета'; }
+    else if(diff === 0){ daysEl.textContent = '0'; labelEl.textContent = 'вылет сегодня'; }
+    else { daysEl.textContent = '—'; labelEl.textContent = 'поездка началась'; }
+  } else {
+    daysEl.textContent = '—';
+    labelEl.textContent = 'дней до вылета';
+  }
+}
+
+function formatDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
+}
+
+// ---------- Checklist ----------
+const CHECKLIST = [
+  ['Документы', [
+    ['docs1','Проверить срок действия загранпаспортов (минимум 6 мес. после возвращения)'],
+    ['docs2','Сделать копии всех документов — бумажные и в облаке'],
+    ['docs3','Оформить или продлить загранпаспорта детям'],
+  ]],
+  ['Виза и въезд', [
+    ['visa1','Уточнить визовый режим для гражданства каждого члена семьи'],
+    ['visa2','Подать документы на визу, если она требуется'],
+    ['visa3','Проверить требования по прививкам и справкам для въезда'],
+  ]],
+  ['Билеты и транспорт', [
+    ['trans1','Сравнить авиабилеты на нескольких агрегаторах'],
+    ['trans2','Купить билеты и выбрать места рядом для семьи'],
+    ['trans3','Забронировать трансфер из аэропорта'],
+    ['trans4','Проверить нормы провоза багажа и детской коляски'],
+  ]],
+  ['Проживание', [
+    ['stay1','Забронировать жильё с учётом детей (кроватка, кухня)'],
+    ['stay2','Проверить отзывы о безопасности района'],
+    ['stay3','Сохранить адрес и контакты хозяев или отеля'],
+  ]],
+  ['Страховка и здоровье', [
+    ['health1','Оформить медицинскую страховку на всех членов семьи'],
+    ['health2','Собрать аптечку в поездку'],
+    ['health3','Взять мед.карты и прививочные сертификаты детей'],
+  ]],
+  ['Деньги и связь', [
+    ['money1','Оформить карту для путешествий или снять наличные'],
+    ['money2','Подключить роуминг или купить местную SIM / eSIM'],
+    ['money3','Сообщить банку о поездке, чтобы карту не заблокировали'],
+  ]],
+  ['Перед вылетом', [
+    ['pre1','Пройти онлайн-регистрацию на рейс'],
+    ['pre2','Собрать ручную кладь с развлечениями для детей'],
+    ['pre3','Проверить и распечатать все брони'],
+    ['pre4','Оставить копию документов родственникам'],
+  ]],
+];
+
+function renderChecklist(){
+  const body = document.getElementById('checklist-body');
+  body.innerHTML = '';
+  let total = 0, done = 0;
+  CHECKLIST.forEach(([cat, items])=>{
+    const catEl = document.createElement('div');
+    catEl.className = 'cat-title';
+    catEl.textContent = cat;
+    body.appendChild(catEl);
+    items.forEach(([id, text])=>{
+      total++;
+      const isDone = !!state.checklistDone[id];
+      if(isDone) done++;
+      const row = document.createElement('div');
+      row.className = 'task' + (isDone ? ' done' : '');
+      row.innerHTML = `<input type="checkbox" id="chk-${id}" ${isDone?'checked':''}><label for="chk-${id}">${text}</label>`;
+      row.querySelector('input').addEventListener('change', e=>{
+        state.checklistDone[id] = e.target.checked;
+        persist();
+        renderChecklist();
+      });
+      body.appendChild(row);
+    });
+  });
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('checklist-progress').textContent = pct + '%';
+  document.getElementById('checklist-progress-bar').style.width = pct + '%';
+}
+
+// ---------- Budget ----------
+const BUDGET_CATS = [
+  ['flights','Авиабилеты'],
+  ['stay','Проживание'],
+  ['food','Питание'],
+  ['transport','Транспорт на месте'],
+  ['activities','Экскурсии и развлечения'],
+  ['insurance','Страховка'],
+  ['visa','Виза и сборы'],
+  ['other','Прочее и непредвиденное'],
+];
+
+function renderBudget(){
+  const body = document.getElementById('budget-body');
+  body.innerHTML = '';
+  let total = 0;
+  BUDGET_CATS.forEach(([id, label])=>{
+    const val = state.budget[id] || 0;
+    total += val;
+    const row = document.createElement('div');
+    row.className = 'budget-row';
+    row.innerHTML = `<span>${label}</span><input type="number" min="0" value="${val || ''}" placeholder="0" data-budget-id="${id}">`;
+    row.querySelector('input').addEventListener('input', e=>{
+      state.budget[id] = +e.target.value || 0;
+      persist();
+      renderBudget();
+    });
+    body.appendChild(row);
+  });
+  const cur = state.trip.currency || '';
+  document.getElementById('budget-total-val').textContent = total.toLocaleString('ru-RU') + ' ' + cur;
+  const diffEl = document.getElementById('budget-diff');
+  if(state.trip.budget){
+    const diff = state.trip.budget - total;
+    if(diff >= 0){
+      diffEl.className = 'budget-diff diff-ok';
+      diffEl.textContent = 'В рамках бюджета — остаётся ' + diff.toLocaleString('ru-RU') + ' ' + cur;
+    } else {
+      diffEl.className = 'budget-diff diff-over';
+      diffEl.textContent = 'Превышение бюджета на ' + Math.abs(diff).toLocaleString('ru-RU') + ' ' + cur;
+    }
+  } else {
+    diffEl.className = 'budget-diff';
+    diffEl.textContent = 'Укажите общий бюджет на вкладке «Поездка», чтобы видеть остаток';
+  }
+}
+
+// ---------- Documents ----------
+const ADULT_DOCS = [
+  ['passport','Загранпаспорт — проверен срок действия'],
+  ['visa','Виза оформлена (если требуется)'],
+  ['insurance','Медицинская страховка'],
+  ['card','Банковская карта / наличные'],
+];
+const KID_DOCS = [
+  ['passport','Загранпаспорт ребёнка'],
+  ['birth','Свидетельство о рождении'],
+  ['consent','Нотариальное согласие на выезд (если летит один родитель)'],
+  ['insurance','Медицинская страховка ребёнка'],
+];
+
+function renderDocs(){
+  const body = document.getElementById('docs-body');
+  body.innerHTML = '';
+  const travelers = [];
+  for(let i=0;i<state.trip.adults;i++) travelers.push({type:'adult', label:'Взрослый ' + (i+1), key:'a'+i, docs:ADULT_DOCS});
+  state.trip.kids.forEach((age,i)=> travelers.push({type:'kid', label:'Ребёнок ' + (i+1) + ' (' + age + ' лет)', key:'k'+i, docs:KID_DOCS}));
+
+  if(travelers.length === 0){
+    body.innerHTML = '<p class="empty-note">Укажите состав семьи на вкладке «Поездка»</p>';
+    return;
+  }
+
+  travelers.forEach(tr=>{
+    const block = document.createElement('div');
+    block.className = 'traveler-block';
+    const h4 = document.createElement('h4');
+    h4.textContent = tr.label;
+    block.appendChild(h4);
+    tr.docs.forEach(([docId, text])=>{
+      const id = tr.key + '_' + docId;
+      const isDone = !!state.docsDone[id];
+      const row = document.createElement('div');
+      row.className = 'task' + (isDone ? ' done' : '');
+      row.innerHTML = `<input type="checkbox" id="doc-${id}" ${isDone?'checked':''}><label for="doc-${id}">${text}</label>`;
+      row.querySelector('input').addEventListener('change', e=>{
+        state.docsDone[id] = e.target.checked;
+        persist();
+        renderDocs();
+      });
+      block.appendChild(row);
+    });
+    body.appendChild(block);
+  });
+}
+
+// ---------- Schengen visa ----------
+const SCHENGEN_ADULT = [
+  ['sa1','Загранпаспорт: выдан не более 10 лет назад, минимум 2 чистые страницы, действителен ещё 3+ месяца после даты возврата'],
+  ['sa2','Копия внутреннего паспорта / удостоверения личности (все заполненные страницы)'],
+  ['sa3','Анкета-заявление на визу, заполнена и подписана (обычно латиницей, как в загранпаспорте)'],
+  ['sa4','2 цветные фото 3,5×4,5 см на светлом фоне, сделаны за последние 6 месяцев'],
+  ['sa5','Медицинская страховка с покрытием от 30 000 € на весь срок поездки по всей зоне Шенгена'],
+  ['sa6','Подтверждение бронирования жилья на весь период поездки'],
+  ['sa7','Подтверждение перелёта туда-обратно (бронь билетов)'],
+  ['sa8','Финансовые гарантии: выписка со счёта за последние 3 месяца и/или справка о доходах'],
+  ['sa9','Справка с места работы или учёбы'],
+  ['sa10','Оплаченный визовый сбор (квитанция)'],
+  ['sa11','Биометрические данные (отпечатки пальцев) — сдаются лично в визовом центре, действительны 5 лет'],
+];
+const SCHENGEN_KID = [
+  ['sk1','Собственный загранпаспорт ребёнка (оформляется с рождения)'],
+  ['sk2','Свидетельство о рождении — оригинал и копия'],
+  ['sk3','Если едет не с обоими родителями: нотариально заверенное согласие на выезд от отсутствующего родителя'],
+  ['sk4','Если родители в разводе — дополнительно документы о разводе / опеке'],
+  ['sk5','Копия страниц паспорта сопровождающего родителя с действующей шенгенской визой (если оформляется отдельно)'],
+  ['sk6','Справка с места учёбы (школа или детский сад)'],
+  ['sk7','Спонсорское письмо от родителя, оплачивающего поездку ребёнка (если требует консульство)'],
+  ['sk8','Биометрия не требуется до 12 лет; с 12 лет — сдаётся лично в присутствии родителя'],
+];
+
+function renderSchengenGroup(container, items, prefix){
+  items.forEach(([id, text])=>{
+    const fullId = prefix + '_' + id;
+    const isDone = !!state.schengenDone[fullId];
+    const row = document.createElement('div');
+    row.className = 'task' + (isDone ? ' done' : '');
+    row.innerHTML = `<input type="checkbox" id="sch-${fullId}" ${isDone?'checked':''}><label for="sch-${fullId}">${text}</label>`;
+    row.querySelector('input').addEventListener('change', e=>{
+      state.schengenDone[fullId] = e.target.checked;
+      persist();
+      renderSchengen();
+    });
+    container.appendChild(row);
+  });
+}
+
+function renderSchengen(){
+  const body = document.getElementById('schengen-body');
+  body.innerHTML = '';
+
+  const adultTitle = document.createElement('div');
+  adultTitle.className = 'visa-subtitle';
+  adultTitle.textContent = 'На каждого взрослого';
+  body.appendChild(adultTitle);
+  renderSchengenGroup(body, SCHENGEN_ADULT, 'a');
+
+  const kidTitle = document.createElement('div');
+  kidTitle.className = 'visa-subtitle';
+  kidTitle.textContent = 'Дополнительно на каждого ребёнка';
+  body.appendChild(kidTitle);
+  renderSchengenGroup(body, SCHENGEN_KID, 'k');
+
+  const total = SCHENGEN_ADULT.length + SCHENGEN_KID.length;
+  const done = Object.values(state.schengenDone).filter(Boolean).length;
+  const pct = total ? Math.round(Math.min(done,total)/total*100) : 0;
+  document.getElementById('schengen-progress').textContent = pct + '%';
+  document.getElementById('schengen-progress-bar').style.width = pct + '%';
+}
+
+// ---------- Bookings ----------
+function renderBookings(){
+  const body = document.getElementById('bookings-body');
+  body.innerHTML = '';
+  if(state.bookings.length === 0){
+    body.innerHTML = '<p class="empty-note">Пока нет ни одной брони — добавьте выше</p>';
+    return;
+  }
+  state.bookings
+    .slice()
+    .sort((a,b)=> (a.date || '9999').localeCompare(b.date || '9999'))
+    .forEach(bk=>{
+      const item = document.createElement('div');
+      item.className = 'booking-item';
+      const metaParts = [];
+      if(bk.date) metaParts.push(formatDate(bk.date));
+      if(bk.number) metaParts.push('№ ' + bk.number);
+      if(bk.price) metaParts.push(bk.price);
+      item.innerHTML = `
+        <button class="b-remove" data-remove-booking="${bk.id}">убрать</button>
+        <p class="b-type">${bk.type}</p>
+        <p class="b-name">${bk.name || 'Без названия'}</p>
+        <div class="b-meta">${metaParts.map(m=>`<span>${m}</span>`).join('')}</div>
+        ${bk.note ? `<p class="b-note">${bk.note}</p>` : ''}
+      `;
+      item.querySelector('[data-remove-booking]').addEventListener('click', e=>{
+        state.bookings = state.bookings.filter(b => b.id !== e.target.dataset.removeBooking);
+        persist();
+        renderBookings();
+      });
+      body.appendChild(item);
+    });
+}
+
+document.getElementById('add-booking').addEventListener('click', ()=>{
+  const type = document.getElementById('bk-type').value;
+  const name = document.getElementById('bk-name').value.trim();
+  const date = document.getElementById('bk-date').value;
+  const number = document.getElementById('bk-number').value.trim();
+  const price = document.getElementById('bk-price').value.trim();
+  const note = document.getElementById('bk-note').value.trim();
+  if(!name && !number){
+    document.getElementById('bk-name').focus();
+    return;
+  }
+  state.bookings.push({ id: 'bk' + Date.now(), type, name, date, number, price, note });
+  document.getElementById('bk-name').value = '';
+  document.getElementById('bk-date').value = '';
+  document.getElementById('bk-number').value = '';
+  document.getElementById('bk-price').value = '';
+  document.getElementById('bk-note').value = '';
+  persist();
+  renderBookings();
+});
+
+// ---------- Packing ----------
+const PACKING_BASE = [
+  ['Документы', [
+    ['pd1','Загранпаспорта и визы'],
+    ['pd2','Распечатанные и электронные брони'],
+    ['pd3','Страховые полисы'],
+  ]],
+  ['Гигиена', [
+    ['ph1','Зубные щётки и паста'],
+    ['ph2','Средства для душа в дорожных объёмах'],
+    ['ph3','Солнцезащитный крем'],
+  ]],
+  ['Электроника', [
+    ['pe1','Зарядные устройства и переходники'],
+    ['pe2','Powerbank'],
+    ['pe3','Наушники'],
+  ]],
+  ['Для детей', [
+    ['pk1','Любимые игрушки и книжки'],
+    ['pk2','Перекусы в дорогу'],
+    ['pk3','Влажные салфетки и сменная одежда'],
+  ]],
+  ['Развлечения в дороге', [
+    ['pt1','Планшет или книга с закачанным контентом'],
+    ['pt2','Настольная игра для двоих или колода карт'],
+  ]],
+];
+
+const CLOTHES = {
+  summer: ['Лёгкая дышащая одежда', 'Купальники и плавки', 'Шляпа или кепка от солнца', 'Сандалии и обувь для пляжа'],
+  winter: ['Тёплая куртка и термобельё', 'Шапка, шарф, перчатки', 'Тёплая непромокаемая обувь', 'Несколько слоёв для многослойности'],
+  mild: ['Одежда слоями — от футболки до лёгкой куртки', 'Один тёплый свитер про запас', 'Непромокаемая куртка или зонт', 'Удобная закрытая обувь'],
+};
+
+function renderPacking(){
+  const body = document.getElementById('packing-body');
+  body.innerHTML = '';
+  let total = 0, done = 0;
+
+  const clothesCat = document.createElement('div');
+  clothesCat.className = 'cat-title';
+  clothesCat.textContent = 'Одежда';
+  body.appendChild(clothesCat);
+  CLOTHES[state.season].forEach((text, idx)=>{
+    const id = 'cloth_' + state.season + '_' + idx;
+    total++;
+    const isDone = !!state.packingDone[id];
+    if(isDone) done++;
+    const row = document.createElement('div');
+    row.className = 'task' + (isDone ? ' done' : '');
+    row.innerHTML = `<input type="checkbox" id="pack-${id}" ${isDone?'checked':''}><label for="pack-${id}">${text}</label>`;
+    row.querySelector('input').addEventListener('change', e=>{
+      state.packingDone[id] = e.target.checked;
+      persist();
+      renderPacking();
+    });
+    body.appendChild(row);
+  });
+
+  PACKING_BASE.forEach(([cat, items])=>{
+    if(cat === 'Для детей' && state.trip.kids.length === 0) return;
+    const catEl = document.createElement('div');
+    catEl.className = 'cat-title';
+    catEl.textContent = cat;
+    body.appendChild(catEl);
+    items.forEach(([id, text])=>{
+      total++;
+      const isDone = !!state.packingDone[id];
+      if(isDone) done++;
+      const row = document.createElement('div');
+      row.className = 'task' + (isDone ? ' done' : '');
+      row.innerHTML = `<input type="checkbox" id="pack-${id}" ${isDone?'checked':''}><label for="pack-${id}">${text}</label>`;
+      row.querySelector('input').addEventListener('change', e=>{
+        state.packingDone[id] = e.target.checked;
+        persist();
+        renderPacking();
+      });
+      body.appendChild(row);
+    });
+  });
+
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('packing-progress-bar').style.width = pct + '%';
+}
+
+function seedElronTrains(){
+  const existingIds = new Set(state.bookings.map(b => b.id));
+  let changed = false;
+  if(!existingIds.has('seed-train-out')){
+    state.bookings.push({
+      id: 'seed-train-out',
+      type: 'Поезд',
+      name: 'Elron: Таллин (Ülemiste, аэропорт) → Тарту',
+      date: '2026-08-24',
+      number: '',
+      price: '€8–20 / чел.',
+      note: 'Не садиться раньше ~11:15–11:30 после прилёта (паспортный контроль + багаж). Ориентир по расписанию: поезд около 11:58 или увереннее 13:18. Купить на elron.pilet.ee.'
+    });
+    changed = true;
+  }
+  if(!existingIds.has('seed-train-return')){
+    state.bookings.push({
+      id: 'seed-train-return',
+      type: 'Поезд',
+      name: 'Elron: Тарту → Таллин (Ülemiste, аэропорт)',
+      date: '2026-08-26',
+      number: '',
+      price: '€8–20 / чел.',
+      note: 'Экспресс в 07:38 из Тарту — на станции Ülemiste (у аэропорта) около 09:30–10:00, с запасом перед вылетом в Осло 12:15. Купить на elron.pilet.ee.'
+    });
+    changed = true;
+  }
+  if(changed) persist();
+}
+
+function renderAll(){
+  renderHeader();
+  renderChecklist();
+  renderBudget();
+  renderDocs();
+  renderSchengen();
+  renderBookings();
+  renderPacking();
+}
+
+loadState();
+</script>
+</body>
+</html>
